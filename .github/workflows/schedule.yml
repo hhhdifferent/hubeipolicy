@@ -16,12 +16,12 @@ jobs:
 
     steps:
       - name: 检出代码
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6                    # ✅ 升级到 v6 (Node.js 24)
 
       - name: 安装 Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6                # ✅ 升级到 v6
         with:
-          python-version: '3.10'
+          python-version: '3.11'                     # 可保持 3.11
 
       - name: 安装依赖
         run: pip install -r requirements.txt
@@ -35,6 +35,13 @@ jobs:
           OUTPUT_DIR: data
         run: python spider.py
 
+      - name: 调试：列出生成的文件
+        run: |
+          echo "当前目录文件："
+          ls -la
+          echo "data 目录内容："
+          ls -la data/ || echo "data 目录不存在或为空"
+
       - name: 上传数据（Artifact）
         uses: actions/upload-artifact@v6
         with:
@@ -44,3 +51,4 @@ jobs:
             data/*.txt
             data/*.log
           retention-days: 90
+          if-no-files-found: warn   # ✅ 没文件时不失败，仅警告
